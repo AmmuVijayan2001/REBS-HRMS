@@ -73,7 +73,7 @@ For the Android emulator, `10.0.2.2` routes to the development computer. For a p
 
 ### Deploy a shared demo API
 
-The repository includes a Render Blueprint in `render.yaml`. Push the source repository (the APK is ignored), then in Render choose **New → Blueprint**, connect this GitHub repository, and deploy `rebs-hrms-demo-api`. After deployment, verify `https://<service-name>.onrender.com/health` and build the APK with that service URL:
+The repository includes a Render Blueprint in `render.yaml`. In Render choose **New → Blueprint**, connect this GitHub repository, and deploy `rebs-hrms-demo-api`. If attendance should be accepted near a particular demo location, set `OFFICE_LATITUDE`, `OFFICE_LONGITUDE`, and `OFFICE_RADIUS_METERS` in the Render service's environment settings to match that location before building the APK. After deployment, verify `https://<service-name>.onrender.com/health` and build the APK with that service URL:
 
 ```powershell
 flutter build apk --debug --dart-define=API_BASE_URL=https://<service-name>.onrender.com
