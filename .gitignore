@@ -33,6 +33,9 @@ migrate_working_dir/
 /build/
 /coverage/
 
+# Submission binaries are delivered separately from the source repository.
+/artifacts/
+
 # Symbolication related
 app.*.symbols
 
