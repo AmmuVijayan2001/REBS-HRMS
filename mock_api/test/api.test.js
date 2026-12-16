@@ -68,8 +68,8 @@ test('attendance enforces check-in order and replays an accepted UUID idempotent
     type: 'check_in',
     timestamp,
     localDate: date,
-    latitude: 12.9716,
-    longitude: 77.5946,
+    latitude: 10.0211,
+    longitude: 76.9424,
   };
   const json = { 'content-type': 'application/json' };
 

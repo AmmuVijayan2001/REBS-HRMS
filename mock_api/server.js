@@ -17,8 +17,8 @@ function environmentNumber(name, fallback, min, max) {
   return value;
 }
 
-const officeLatitude = environmentNumber('OFFICE_LATITUDE', 12.9716, -90, 90);
-const officeLongitude = environmentNumber('OFFICE_LONGITUDE', 77.5946, -180, 180);
+const officeLatitude = environmentNumber('OFFICE_LATITUDE', 10.0211, -90, 90);
+const officeLongitude = environmentNumber('OFFICE_LONGITUDE', 76.9424, -180, 180);
 const officeRadiusMeters = environmentNumber('OFFICE_RADIUS_METERS', 200, 1, 100000);
 
 const employee = {
@@ -34,7 +34,7 @@ const employee = {
   manager: 'Nisha Kapoor',
   office: {
     name: process.env.OFFICE_NAME || 'REBS Corporate Office',
-    address: process.env.OFFICE_ADDRESS || 'MG Road, Bengaluru, Karnataka',
+    address: process.env.OFFICE_ADDRESS || 'Demo office GPS location (10.0211, 76.9424)',
     latitude: officeLatitude,
     longitude: officeLongitude,
     allowedRadiusMeters: officeRadiusMeters,

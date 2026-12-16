@@ -18,7 +18,7 @@ npm start
 
 The service listens on `http://localhost:3000`. Set a different port with `$env:PORT = '3001'` before `npm start`. In the Android emulator, use `http://10.0.2.2:3000`; on a physical phone, use the computer's LAN IP address and ensure both devices can reach each other.
 
-The default office is a demo location in Bengaluru (`12.9716, 77.5946`) with a 200 metre geofence. For local testing, configure the office near your device with environment variables before starting the server. In PowerShell:
+The default demo office uses the submitted GPS location (`10.0211, 76.9424`) with a 200 metre geofence. For local testing, configure another office location with environment variables before starting the server. In PowerShell:
 
 ```powershell
 $env:OFFICE_LATITUDE = '12.3456'
@@ -53,8 +53,8 @@ All successful responses use `{ "success": true, "data": ... }`. Errors use `{ "
   "type": "check_in",
   "timestamp": "2026-12-16T03:30:00.000Z",
   "localDate": "2026-12-16",
-  "latitude": 12.9716,
-  "longitude": 77.5946
+  "latitude": 10.0211,
+  "longitude": 76.9424
 }
 ```
 
@@ -103,8 +103,8 @@ $event = @{
   type = 'check_in'
   timestamp = [DateTimeOffset]::UtcNow.ToString('o')
   localDate = [DateTimeOffset]::Now.ToOffset([TimeSpan]::FromHours(5.5)).ToString('yyyy-MM-dd')
-  latitude = 12.9716
-  longitude = 77.5946
+  latitude = 10.0211
+  longitude = 76.9424
 } | ConvertTo-Json
 Invoke-RestMethod -Method Post -Uri "$base/attendance/events" -ContentType 'application/json' -Body $event
 Invoke-RestMethod -Method Post -Uri "$base/attendance/events" -ContentType 'application/json' -Body $event
@@ -145,7 +145,7 @@ curl.exe http://localhost:3000/leave/requests
 
 curl.exe -X POST http://localhost:3000/attendance/events `
   -H "Content-Type: application/json" `
-  -d '{"eventId":"96f2d8b1-5fe4-4c94-b543-27d93cab20c2","type":"check_in","timestamp":"2026-12-16T03:30:00.000Z","localDate":"2026-12-16","latitude":12.9716,"longitude":77.5946}'
+  -d '{"eventId":"96f2d8b1-5fe4-4c94-b543-27d93cab20c2","type":"check_in","timestamp":"2026-12-16T03:30:00.000Z","localDate":"2026-12-16","latitude":10.0211,"longitude":76.9424}'
 
 curl.exe -X POST http://localhost:3000/leave/requests `
   -H "Content-Type: application/json" `
