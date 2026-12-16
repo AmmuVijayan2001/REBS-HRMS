@@ -7,3 +7,12 @@ services:
     buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /health
+    envVars:
+      - key: OFFICE_LATITUDE
+        value: '10.0211'
+      - key: OFFICE_LONGITUDE
+        value: '76.9424'
+      - key: OFFICE_RADIUS_METERS
+        value: '200'
+      - key: OFFICE_ADDRESS
+        value: 'Demo office GPS location (10.0211, 76.9424)'
