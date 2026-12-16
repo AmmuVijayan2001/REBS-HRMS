@@ -7,6 +7,20 @@ const app = express();
 const port = Number(process.env.PORT || 3000);
 const companyTimeZone = 'Asia/Kolkata';
 
+function environmentNumber(name, fallback, min, max) {
+  const raw = process.env[name];
+  if (raw === undefined || raw.trim() === '') return fallback;
+  const value = Number(raw);
+  if (!Number.isFinite(value) || value < min || value > max) {
+    throw new Error(`${name} must be a number between ${min} and ${max}.`);
+  }
+  return value;
+}
+
+const officeLatitude = environmentNumber('OFFICE_LATITUDE', 12.9716, -90, 90);
+const officeLongitude = environmentNumber('OFFICE_LONGITUDE', 77.5946, -180, 180);
+const officeRadiusMeters = environmentNumber('OFFICE_RADIUS_METERS', 200, 1, 100000);
+
 const employee = {
   id: 'EMP-1001',
   employeeCode: 'REBS-1001',
@@ -19,11 +33,11 @@ const employee = {
   department: 'People & Culture',
   manager: 'Nisha Kapoor',
   office: {
-    name: 'REBS Corporate Office',
-    address: 'MG Road, Bengaluru, Karnataka',
-    latitude: 12.9716,
-    longitude: 77.5946,
-    allowedRadiusMeters: 200,
+    name: process.env.OFFICE_NAME || 'REBS Corporate Office',
+    address: process.env.OFFICE_ADDRESS || 'MG Road, Bengaluru, Karnataka',
+    latitude: officeLatitude,
+    longitude: officeLongitude,
+    allowedRadiusMeters: officeRadiusMeters,
     timeZone: companyTimeZone,
   },
 };
@@ -218,7 +232,7 @@ app.post('/attendance/events', (req, res) => {
     employee.office.longitude,
   );
   if (distanceMeters > employee.office.allowedRadiusMeters) {
-    return errorResponse(res, 422, 'OUTSIDE_OFFICE_GEOFENCE', 'Attendance must be recorded within 200 metres of the office.', {
+    return errorResponse(res, 422, 'OUTSIDE_OFFICE_GEOFENCE', `Attendance must be recorded within ${employee.office.allowedRadiusMeters} metres of the office.`, {
       distanceMeters: Math.round(distanceMeters),
       allowedRadiusMeters: employee.office.allowedRadiusMeters,
     });

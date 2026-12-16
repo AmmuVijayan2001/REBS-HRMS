@@ -71,6 +71,16 @@ The server listens on `http://localhost:3000` by default. Its API base URL is co
 
 For the Android emulator, `10.0.2.2` routes to the development computer. For a physical device, use the computer's reachable LAN address. See [mock_api/README.md](mock_api/README.md) for request examples and test scenarios.
 
+### Deploy a shared demo API
+
+The repository includes a Render Blueprint in `render.yaml`. Push the source repository (the APK is ignored), then in Render choose **New → Blueprint**, connect this GitHub repository, and deploy `rebs-hrms-demo-api`. After deployment, verify `https://<service-name>.onrender.com/health` and build the APK with that service URL:
+
+```powershell
+flutter build apk --debug --dart-define=API_BASE_URL=https://<service-name>.onrender.com
+```
+
+This is a public demo API with no authentication, so it contains only fictional data. The free web service may sleep after 15 minutes without traffic and can take about a minute to wake; its in-memory records can reset on restarts. Wait for the health endpoint to respond before opening the app for a demo.
+
 ## 6. Flutter Application Setup
 
 Prerequisites: Flutter stable with Dart `3.12.2` or compatible, Android Studio/Android SDK and an emulator or Android device. On Windows, enable Developer Mode if Flutter cannot create plugin symlinks.
@@ -96,10 +106,10 @@ The submission APK is kept outside Git at `artifacts/rebs-hrms-debug.apk`. Copy 
 
 ## 8. Assumptions
 
-- Employee, office, timezone (`Asia/Kolkata`), geofence radius, and leave balances are sample data supplied by the mock API.
+- Employee, office, timezone (`Asia/Kolkata`), geofence radius, and leave balances are sample data supplied by the mock API. Configure `OFFICE_LATITUDE`, `OFFICE_LONGITUDE`, and optionally `OFFICE_RADIUS_METERS` locally to test attendance near your device; details are in [mock_api/README.md](mock_api/README.md).
 - The demo app uses a fixed sample employee identity; a real service would derive identity from authentication.
 - Attendance dates are evaluated in the configured company timezone.
-- GPS must be within the configured office radius. On an emulator, set its mock location near the sample office (`12.9716, 77.5946`) in Android Studio Extended Controls.
+- GPS must be within the configured office radius. On an emulator, either set its mock location near the configured office in Android Studio Extended Controls or configure the mock API's office coordinates to match the emulator location.
 - The mock API is intended for local assignment demonstration, not production use.
 
 ## 9. Limitations

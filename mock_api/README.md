@@ -18,7 +18,18 @@ npm start
 
 The service listens on `http://localhost:3000`. Set a different port with `$env:PORT = '3001'` before `npm start`. In the Android emulator, use `http://10.0.2.2:3000`; on a physical phone, use the computer's LAN IP address and ensure both devices can reach each other.
 
-The office coordinates are demo values in `server.js` (`12.9716, 77.5946`, Bengaluru). Replace them with the assignment's configured office coordinates when they are supplied. The server uses the `Asia/Kolkata` company timezone and a 200 metre geofence.
+The default office is a demo location in Bengaluru (`12.9716, 77.5946`) with a 200 metre geofence. For local testing, configure the office near your device with environment variables before starting the server. In PowerShell:
+
+```powershell
+$env:OFFICE_LATITUDE = '12.3456'
+$env:OFFICE_LONGITUDE = '78.9012'
+$env:OFFICE_RADIUS_METERS = '200'
+$env:OFFICE_NAME = 'Demo Office'
+$env:OFFICE_ADDRESS = 'Local test location'
+npm start
+```
+
+Replace the example coordinates with your approximate device location; you can get coordinates from a map app. These settings affect the mock API's employee response and geofence validation. Restart the server after changing them, then refresh the employee data in the app. The server uses the `Asia/Kolkata` company timezone. Avoid committing personal coordinates or real location details.
 
 ## Endpoints
 
@@ -47,7 +58,7 @@ All successful responses use `{ "success": true, "data": ... }`. Errors use `{ "
 }
 ```
 
-`eventId` must be a UUID and is the idempotency key. Repeating an accepted request with that UUID returns the original result with `replayed: true`, without applying it twice. A new UUID for a second check-in that day returns 409. Check-out before check-in also returns 409. Coordinates outside the configured 200 metre radius return 422.
+`eventId` must be a UUID and is the idempotency key. Repeating an accepted request with that UUID returns the original result with `replayed: true`, without applying it twice. A new UUID for a second check-in that day returns 409. Check-out before check-in also returns 409. Coordinates outside the configured office radius return 422.
 
 ### Leave request body
 
