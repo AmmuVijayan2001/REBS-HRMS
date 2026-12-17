@@ -68,6 +68,19 @@ void main() {
     ]);
   });
 
+  test('rejects a repeated check-out without saving a duplicate', () async {
+    final attendance = _FakeAttendanceRepository(_today());
+    final action = _action(attendance, _FakeLocationService());
+    await action(AttendanceEventType.checkIn);
+    await action(AttendanceEventType.checkOut);
+
+    await expectLater(
+      action(AttendanceEventType.checkOut),
+      throwsA(isA<AttendanceRuleException>()),
+    );
+    expect(attendance.events, hasLength(2));
+  });
+
   test('rejects a device outside the configured office radius', () async {
     final attendance = _FakeAttendanceRepository(_today());
     final location = _FakeLocationService(
@@ -80,7 +93,19 @@ void main() {
 
     await expectLater(
       _action(attendance, location).call(AttendanceEventType.checkIn),
-      throwsA(isA<AttendanceRuleException>()),
+      throwsA(
+        isA<AttendanceRuleException>()
+            .having(
+              (error) => error.deviceLocation,
+              'device location',
+              isNotNull,
+            )
+            .having(
+              (error) => error.distanceFromOfficeMeters,
+              'distance',
+              greaterThan(200),
+            ),
+      ),
     );
     expect(attendance.events, isEmpty);
   });

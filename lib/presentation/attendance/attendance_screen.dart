@@ -8,6 +8,8 @@ import '../../core/utils/company_clock.dart';
 import '../../domain/entities/attendance_event.dart';
 import '../../domain/entities/attendance_page_data.dart';
 import '../../domain/usecases/load_attendance_data.dart';
+import '../../domain/usecases/check_attendance_location.dart';
+import '../../domain/usecases/configure_test_office_location.dart';
 import '../../domain/usecases/record_attendance_action.dart';
 import 'bloc/attendance_bloc.dart';
 import 'bloc/attendance_event.dart';
@@ -25,6 +27,9 @@ class AttendanceScreen extends StatelessWidget {
         loadAttendanceData: context.read<LoadAttendanceData>(),
         recordAttendanceAction: context.read<RecordAttendanceAction>(),
         locationService: context.read<LocationService>(),
+        checkAttendanceLocation: context.read<CheckAttendanceLocation>(),
+        configureTestOfficeLocation: context
+            .read<ConfigureTestOfficeLocation>(),
       )..add(const AttendanceLoadRequested()),
       child: const _AttendanceView(),
     );
@@ -113,6 +118,8 @@ class _AttendanceContent extends StatelessWidget {
               ],
               _TodayCard(data: data),
               const SizedBox(height: 16),
+              _GeofenceCard(state: state),
+              const SizedBox(height: 16),
               if (state.message != null) ...[
                 _ActionMessage(
                   message: state.message!,
@@ -195,6 +202,110 @@ class _AttendanceContent extends StatelessWidget {
                 ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GeofenceCard extends StatelessWidget {
+  const _GeofenceCard({required this.state});
+  final AttendanceReady state;
+
+  @override
+  Widget build(BuildContext context) {
+    final office = state.data.employee.office;
+    final radius = office.allowedRadiusMeters;
+    final distance = state.distanceFromOfficeMeters;
+    final inside = distance != null && distance <= radius;
+    final current = state.currentLocation;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.location_on_outlined, color: AppColors.navy),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    office.isTestLocation
+                        ? 'Test office location'
+                        : 'Office geofence',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                if (office.isTestLocation)
+                  const _StatusPill(label: 'TEST', color: AppColors.warning),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'Office: ${office.latitude.toStringAsFixed(6)}, ${office.longitude.toStringAsFixed(6)}',
+            ),
+            Text('Radius: ${radius.round()} m'),
+            Text(
+              current == null
+                  ? 'Device: Not checked'
+                  : 'Device: ${current.latitude.toStringAsFixed(6)}, ${current.longitude.toStringAsFixed(6)}',
+            ),
+            if (distance != null) ...[
+              Text('Distance: ${distance.round()} m'),
+              const SizedBox(height: 4),
+              _StatusPill(
+                label: inside ? 'Inside office' : 'Away from office',
+                color: inside ? AppColors.success : AppColors.error,
+              ),
+            ],
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: state.isConfiguringTestOffice
+                      ? null
+                      : () => context.read<AttendanceBloc>().add(
+                          const AttendanceTestOfficeLocationRequested(),
+                        ),
+                  icon: state.isConfiguringTestOffice
+                      ? const SizedBox.square(
+                          dimension: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.my_location),
+                  label: const Text('Set Test Office Location'),
+                ),
+                TextButton.icon(
+                  onPressed:
+                      state.isCheckingLocation || state.isConfiguringTestOffice
+                      ? null
+                      : () => context.read<AttendanceBloc>().add(
+                          const AttendanceLocationCheckRequested(),
+                        ),
+                  icon: const Icon(Icons.gps_fixed),
+                  label: const Text('Check my location'),
+                ),
+                if (office.isTestLocation)
+                  TextButton(
+                    onPressed: state.isConfiguringTestOffice
+                        ? null
+                        : () => context.read<AttendanceBloc>().add(
+                            const AttendanceTestOfficeLocationResetRequested(),
+                          ),
+                    child: const Text('Reset office'),
+                  ),
+              ],
+            ),
+            Text(
+              'For demonstration: set the test office to your current GPS position. The normal ${radius.round()} m distance check remains enabled.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
         ),
       ),
     );

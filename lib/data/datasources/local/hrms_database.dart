@@ -18,12 +18,14 @@ class HrmsDatabase {
     return dbFactory.openDatabase(
       dbPath,
       options: OpenDatabaseOptions(
-        version: 1,
+        version: 2,
         onCreate: (db, version) async {
           await _createSchema(db);
+          await _createMockApiSchema(db);
         },
         onUpgrade: (db, oldVersion, newVersion) async {
           if (oldVersion < 1) await _createSchema(db);
+          if (oldVersion < 2) await _createMockApiSchema(db);
         },
       ),
     );
@@ -98,6 +100,16 @@ class HrmsDatabase {
     await db.execute('''
       CREATE INDEX leave_requests_employee_dates
       ON leave_requests(employee_id, start_date, end_date)
+    ''');
+  }
+
+  Future<void> _createMockApiSchema(DatabaseExecutor db) async {
+    await db.execute('''
+      CREATE TABLE mock_api_state (
+        state_key TEXT PRIMARY KEY NOT NULL,
+        payload TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      )
     ''');
   }
 }

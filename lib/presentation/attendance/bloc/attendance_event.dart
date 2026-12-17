@@ -30,3 +30,15 @@ class AttendanceLocationSettingsRequested extends AttendanceUiEvent {
   @override
   List<Object?> get props => [openAppSettings];
 }
+
+class AttendanceLocationCheckRequested extends AttendanceUiEvent {
+  const AttendanceLocationCheckRequested();
+}
+
+class AttendanceTestOfficeLocationRequested extends AttendanceUiEvent {
+  const AttendanceTestOfficeLocationRequested();
+}
+
+class AttendanceTestOfficeLocationResetRequested extends AttendanceUiEvent {
+  const AttendanceTestOfficeLocationResetRequested();
+}

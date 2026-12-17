@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../domain/entities/attendance_page_data.dart';
+import '../../../core/location/device_location.dart';
 
 sealed class AttendanceState extends Equatable {
   const AttendanceState();
@@ -34,6 +35,10 @@ class AttendanceReady extends AttendanceState {
     this.isError = false,
     this.openAppSettings = false,
     this.openLocationSettings = false,
+    this.currentLocation,
+    this.distanceFromOfficeMeters,
+    this.isCheckingLocation = false,
+    this.isConfiguringTestOffice = false,
   });
 
   final AttendancePageData data;
@@ -42,6 +47,10 @@ class AttendanceReady extends AttendanceState {
   final bool isError;
   final bool openAppSettings;
   final bool openLocationSettings;
+  final DeviceLocation? currentLocation;
+  final double? distanceFromOfficeMeters;
+  final bool isCheckingLocation;
+  final bool isConfiguringTestOffice;
 
   @override
   List<Object?> get props => [
@@ -51,5 +60,9 @@ class AttendanceReady extends AttendanceState {
     isError,
     openAppSettings,
     openLocationSettings,
+    currentLocation,
+    distanceFromOfficeMeters,
+    isCheckingLocation,
+    isConfiguringTestOffice,
   ];
 }

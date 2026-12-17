@@ -17,6 +17,54 @@ class HrmsLocalDataSource {
 
   final HrmsDatabase _database;
 
+  Future<String?> getMockApiState(String key) async {
+    final db = await _database.database;
+    final rows = await db.query(
+      'mock_api_state',
+      columns: ['payload'],
+      where: 'state_key = ?',
+      whereArgs: [key],
+      limit: 1,
+    );
+    return rows.isEmpty ? null : rows.first['payload'] as String;
+  }
+
+  Future<void> saveMockApiState(String key, String payload) async {
+    final db = await _database.database;
+    await db.insert('mock_api_state', {
+      'state_key': key,
+      'payload': payload,
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<Map<String, double>?> getTestOfficeLocation() async {
+    final payload = await getMockApiState('test_office_location');
+    if (payload == null) return null;
+    final values = Map<String, dynamic>.from(jsonDecode(payload) as Map);
+    return {
+      'latitude': (values['latitude'] as num).toDouble(),
+      'longitude': (values['longitude'] as num).toDouble(),
+    };
+  }
+
+  Future<void> saveTestOfficeLocation({
+    required double latitude,
+    required double longitude,
+  }) => saveMockApiState(
+    'test_office_location',
+    jsonEncode({'latitude': latitude, 'longitude': longitude}),
+  );
+
+  Future<void> resetTestOfficeLocation() async {
+    final db = await _database.database;
+    await db.delete(
+      'mock_api_state',
+      where: 'state_key = ?',
+      whereArgs: ['test_office_location'],
+    );
+  }
+
   Future<void> saveEmployee(EmployeeModel employee) async {
     final db = await _database.database;
     await db.insert('employees', {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/network/embedded_mock_api_server.dart';
 import '../../domain/entities/employee.dart';
 import '../../domain/repositories/employee_repository.dart';
 import 'profile_cubit.dart';
@@ -145,8 +146,18 @@ class _ProfileView extends StatelessWidget {
                     label: 'Address',
                     value: employee.office.address,
                   ),
+                  _DetailRow(
+                    icon: Icons.my_location_outlined,
+                    label: 'GPS test',
+                    value:
+                        '${employee.office.latitude.toStringAsFixed(5)}, '
+                        '${employee.office.longitude.toStringAsFixed(5)} '
+                        '(within ${employee.office.allowedRadiusMeters.round()} m)',
+                  ),
                 ],
               ),
+              const SizedBox(height: 14),
+              _EmbeddedApiCard(server: context.read<EmbeddedMockApiServer>()),
               if (state.error != null) ...[
                 const SizedBox(height: 12),
                 Text(
@@ -165,6 +176,34 @@ class _ProfileView extends StatelessWidget {
   String _initials(Employee employee) =>
       '${employee.firstName.characters.first}${employee.lastName.characters.first}'
           .toUpperCase();
+}
+
+class _EmbeddedApiCard extends StatefulWidget {
+  const _EmbeddedApiCard({required this.server});
+
+  final EmbeddedMockApiServer server;
+
+  @override
+  State<_EmbeddedApiCard> createState() => _EmbeddedApiCardState();
+}
+
+class _EmbeddedApiCardState extends State<_EmbeddedApiCard> {
+  @override
+  Widget build(BuildContext context) => Card(
+    child: SwitchListTile(
+      secondary: const Icon(Icons.cloud_sync_outlined),
+      title: const Text('Embedded demo API'),
+      subtitle: Text(
+        widget.server.isApiAvailable
+            ? 'Online · turn off to demonstrate pending offline attendance.'
+            : 'Offline · API requests fail; attendance stays saved on this device.',
+      ),
+      value: widget.server.isApiAvailable,
+      onChanged: (available) {
+        setState(() => widget.server.setApiAvailable(available));
+      },
+    ),
+  );
 }
 
 class _Section extends StatelessWidget {

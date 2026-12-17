@@ -2,6 +2,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/location/location_service.dart';
+import '../../core/location/device_location.dart';
 import '../../core/utils/company_clock.dart';
 import '../entities/attendance_action_result.dart';
 import '../entities/attendance_event.dart';
@@ -10,9 +11,15 @@ import '../repositories/attendance_repository.dart';
 import '../repositories/employee_repository.dart';
 
 class AttendanceRuleException implements Exception {
-  const AttendanceRuleException(this.message);
+  const AttendanceRuleException(
+    this.message, {
+    this.deviceLocation,
+    this.distanceFromOfficeMeters,
+  });
 
   final String message;
+  final DeviceLocation? deviceLocation;
+  final double? distanceFromOfficeMeters;
 
   @override
   String toString() => message;
@@ -59,6 +66,8 @@ class RecordAttendanceAction {
     if (distanceMeters > office.allowedRadiusMeters) {
       throw AttendanceRuleException(
         'You are ${distanceMeters.round()} m from the office. Move within ${office.allowedRadiusMeters.round()} m to record attendance.',
+        deviceLocation: position,
+        distanceFromOfficeMeters: distanceMeters,
       );
     }
 

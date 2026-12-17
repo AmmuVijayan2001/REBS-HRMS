@@ -47,6 +47,8 @@ dependencies:
   intl: ^0.20.2
   equatable: ^3.0.0
   timezone: ^0.11.2
+  shelf: ^1.4.3
+  shelf_router: ^1.1.4
 
 dev_dependencies:
   flutter_test:

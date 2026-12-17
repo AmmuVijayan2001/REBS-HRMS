@@ -36,6 +36,7 @@ class EmployeeModel extends Employee {
         allowedRadiusMeters: (officeJson['allowedRadiusMeters'] as num)
             .toDouble(),
         timeZone: officeJson['timeZone'] as String,
+        isTestLocation: officeJson['isTestLocation'] as bool? ?? false,
       ),
     );
   }
@@ -72,6 +73,7 @@ class EmployeeModel extends Employee {
       'longitude': office.longitude,
       'allowedRadiusMeters': office.allowedRadiusMeters,
       'timeZone': office.timeZone,
+      'isTestLocation': office.isTestLocation,
     },
   };
 }

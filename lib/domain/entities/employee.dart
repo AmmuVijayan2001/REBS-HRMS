@@ -8,6 +8,7 @@ class OfficeLocation extends Equatable {
     required this.longitude,
     required this.allowedRadiusMeters,
     required this.timeZone,
+    this.isTestLocation = false,
   });
 
   final String name;
@@ -16,6 +17,7 @@ class OfficeLocation extends Equatable {
   final double longitude;
   final double allowedRadiusMeters;
   final String timeZone;
+  final bool isTestLocation;
 
   @override
   List<Object?> get props => [
@@ -25,6 +27,7 @@ class OfficeLocation extends Equatable {
     longitude,
     allowedRadiusMeters,
     timeZone,
+    isTestLocation,
   ];
 }
 

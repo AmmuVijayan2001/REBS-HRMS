@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 
-/// Configures the shared HTTP client. Override with --dart-define=API_BASE_URL.
+/// Configures Dio for the embedded device-local HTTP API.
 class HrmsApiClient {
   HrmsApiClient({Dio? dio, String? baseUrl})
     : dio =
@@ -11,14 +11,20 @@ class HrmsApiClient {
               connectTimeout: const Duration(seconds: 5),
               sendTimeout: const Duration(seconds: 5),
               receiveTimeout: const Duration(seconds: 8),
-              headers: const {'Accept': 'application/json'},
+              headers: {
+                'Accept': 'application/json',
+                if (mockScenario.isNotEmpty) 'x-mock-scenario': mockScenario,
+              },
             ),
           );
 
   static const defaultBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:3000',
+    defaultValue: 'http://127.0.0.1:8765',
   );
+
+  /// Optional scenario applied to every request for assessment demonstrations.
+  static const mockScenario = String.fromEnvironment('MOCK_API_SCENARIO');
 
   final Dio dio;
 }
